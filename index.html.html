@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApresentaFácil Pro — Do Zero ao Palco</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .slide-shadow { box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.25); }
+    .fade-in { animation: fadeIn 0.35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    [contenteditable]:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .theme-dark [contenteditable]:empty:before { color: #64748b; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Tela de Acesso Direto com E-mail -->
+  <div id="entry-screen" class="fixed inset-0 bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center fade-in">
+      <div class="w-16 h-16 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">🎯</div>
+      <h1 class="text-2xl font-extrabold text-slate-900">ApresentaFácil Pro</h1>
+      <p class="text-sm text-slate-500 mt-1 mb-6">Do zero ao palco em 3 níveis progressivos.<br>Acesso direto com seu e-mail, sem senha.</p>
+
+      <div class="text-left mb-3">
+        <label for="entry-email" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Seu e-mail <span class="text-rose-500">*</span></label>
+        <input id="entry-email" type="email" placeholder="Ex.: maria@exemplo.com"
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+      </div>
+
+      <div class="text-left mb-4">
+        <label for="entry-name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1">Seu nome (opcional)</label>
+        <input id="entry-name" type="text" placeholder="Ex.: Maria Silva"
+          class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+      </div>
+
+      <p id="entry-error" class="text-xs text-rose-600 mb-3 hidden text-left font-medium">Por favor, informe um e-mail válido para acessar.</p>
+
+      <button onclick="enterApp()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition">
+        Entrar no Treinamento →
+      </button>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Total de acessos: <strong id="entry-access-count" class="text-slate-800">0</strong></span>
+        <button onclick="openPinModal()" class="text-blue-600 hover:underline font-medium">Painel Admin (PIN)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="pin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center">
+      <div class="text-3xl mb-2">🔒</div>
+      <h3 class="font-bold text-slate-900 text-lg">Acesso Administrativo</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Digite o PIN de 4 dígitos para ver o Relatório & Progresso (padrão: <strong>1234</strong>).</p>
+      <input id="pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="••••"
+        class="w-full text-center text-2xl tracking-[0.5em] py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3" />
+      <p id="pin-error" class="text-xs text-rose-600 mb-3 hidden">PIN incorreto. Tente novamente.</p>
+      <div class="flex gap-2">
+        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Cancelar</button>
+        <button onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold text-lg">AF</div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 leading-tight text-base">ApresentaFácil Pro</h1>
+          <p class="text-xs text-slate-500">Participante: <span id="header-user" class="font-semibold text-slate-700">Visitante</span></p>
+        </div>
+      </div>
+
+      <!-- Navegação Níveis -->
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button onclick="switchLevel(1)" id="btn-lvl-1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm">1. Estrutura</button>
+        <button onclick="switchLevel(2)" id="btn-lvl-2" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500">🔒 2. Design</button>
+        <button onclick="switchLevel(3)" id="btn-lvl-3" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500">🔒 3. Palco</button>
+      </div>
+
+      <!-- Controles -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="toggleNarration()" id="btn-narration" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">🔊 Narração: Ligada</button>
+        <select id="narration-speed" onchange="updateSpeed()" class="px-2 py-1.5 rounded-lg text-xs border border-slate-200 bg-white text-slate-700">
+          <option value="0.9">0.9x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.2">1.2x</option>
+        </select>
+        <button onclick="openPresentation()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">▶ Apresentar</button>
+        <button onclick="openPinModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">📊 Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Abas Principais -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 flex gap-6 text-sm overflow-x-auto">
+      <button onclick="switchTab('studio')" id="tab-studio" class="py-3 font-bold text-blue-600 border-b-2 border-blue-600 whitespace-nowrap">Estúdio de Slides</button>
+      <button onclick="switchTab('examples')" id="tab-examples" class="py-3 font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap">✨ 3 Palestras Prontas</button>
+      <button onclick="switchTab('guide')" id="tab-guide" class="py-3 font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap">Mapa PowerPoint (2016–365)</button>
+      <button onclick="switchTab('admin')" id="tab-admin" class="py-3 font-medium text-slate-500 hover:text-slate-800 hidden whitespace-nowrap">Relatório & Progresso</button>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+
+    <!-- ABA: ESTÚDIO -->
+    <section id="view-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Coluna Esquerda: Lista de Slides -->
+      <aside class="lg:col-span-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Slides (6 etapas)</h2>
+          <span id="lvl-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Nível 1</span>
+        </div>
+        <div id="slides-list" class="space-y-2"></div>
+
+        <!-- Botões de Conclusão Progressiva -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 mt-4 space-y-2">
+          <p class="text-xs font-bold text-slate-700">Progresso do Treinamento</p>
+          <p id="progress-status-text" class="text-xs text-slate-500">Nível 1 em andamento...</p>
+          <button id="btn-complete-level" onclick="completeCurrentLevel()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            ✓ Concluir Nível 1
+          </button>
+          <button type="button" onclick="restoreBaseTraining()" class="w-full py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+            🔄 Restaurar roteiro-base (Treinamento)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Coluna Central: Palco do Slide -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <!-- Aviso de palestra carregada / restaurar exercícios -->
+        <div id="restore-banner" class="hidden flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 text-xs text-amber-900">
+          <span>Você está editando uma palestra de exemplo.</span>
+          <button onclick="restoreMyExercises()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition whitespace-nowrap">
+            ↩️ Restaurar meus exercícios
+          </button>
+        </div>
+        <!-- Barra de Tema e Layout -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setTheme('light')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white">Claro</button>
+            <button onclick="setTheme('blue')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-700 text-white">Azul</button>
+            <button onclick="setTheme('teal')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-700 text-white">Verde</button>
+            <button onclick="setTheme('dark')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">Palco</button>
+          </div>
+          <span id="word-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 palavras</span>
+        </div>
+
+        <!-- Área do Slide 16:9 -->
+        <div id="slide-canvas" class="rounded-3xl p-8 slide-shadow border border-slate-200 bg-white text-slate-900 min-h-[320px] flex flex-col justify-between transition-all">
+          <div>
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest opacity-75 mb-3">
+              <span id="slide-step-label">Slide 1 de 6</span>
+              <span id="slide-part-badge" class="px-2 py-0.5 rounded-full bg-current/10 font-bold">COMEÇO</span>
+            </div>
+            <h2 id="slide-title" contenteditable="true" data-placeholder="Digite o título principal do slide..."
+              oninput="handleSlideEdit()" class="text-2xl sm:text-3xl font-extrabold outline-none mb-2"></h2>
+            <p id="slide-subtitle" contenteditable="true" data-placeholder="Digite um subtítulo curto..."
+              oninput="handleSlideEdit()" class="text-sm sm:text-base opacity-85 outline-none mb-5"></p>
+            <ul id="slide-bullets" class="space-y-2 text-sm sm:text-base font-medium"></ul>
+          </div>
+          <div class="flex items-center justify-between text-[11px] opacity-60 pt-4 border-t border-current/10 mt-4">
+            <span id="slide-category">Capa & Promessa</span>
+            <span id="slide-footer-num">1 / 6</span>
+          </div>
+        </div>
+
+        <!-- Notas de Fala -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-slate-700">🎤 Notas de Fala (Só você vê)</label>
+            <button onclick="insertPause()" id="btn-insert-pause" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">
+              ⏸️ Inserir [PAUSA 2s]
+            </button>
+          </div>
+          <textarea id="slide-notes" rows="3" oninput="handleSlideEdit()" placeholder="Escreva aqui o que você vai falar em voz alta neste slide..."
+            class="w-full text-sm text-slate-700 border border-slate-200 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+      </div>
+
+      <!-- Coluna Direita: Tutor Didático + 3 Modelos Prontos -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-slate-900">Tutor Didático</h3>
+              <p class="text-xs text-slate-500">Guia prático do slide atual</p>
+            </div>
+            <button onclick="speakCurrentStep()" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold hover:bg-amber-200">
+              🔊 Ouvir
+            </button>
+          </div>
+
+          <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3.5">
+            <p class="text-[11px] font-bold uppercase text-blue-700 mb-1">Objetivo</p>
+            <p id="tutor-goal" class="text-xs text-blue-950 leading-relaxed"></p>
+          </div>
+
+          <!-- Checklist Interativo por Slide -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-xs font-bold text-slate-800">✅ O que fazer neste slide</p>
+              <span id="checklist-badge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0/3 feitos</span>
+            </div>
+            <div id="slide-checklist" class="space-y-2"></div>
+          </div>
+
+          <!-- Dica Retrátil (Accordion) -->
+          <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 group">
+            <summary class="text-xs font-bold text-slate-700 cursor-pointer list-none flex items-center justify-between">
+              <span>💡 Ver exemplo e por que isso importa</span>
+              <span class="text-slate-400 group-open:rotate-180 transition">▼</span>
+            </summary>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-200 text-xs text-slate-600 space-y-1.5">
+              <p id="tutor-why"></p>
+              <p class="text-rose-700"><strong>Evite:</strong> <span id="tutor-avoid"></span></p>
+            </div>
+          </details>
+
+          <!-- Seletor de 3 Modelos Prontos por Slide -->
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3.5 space-y-2.5">
+            <label for="template-selector" class="block text-xs font-bold text-indigo-900">✨ Modelos prontos para este slide</label>
+            <select id="template-selector" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option value="treinamento">Modelo A — Treinamento / Educacional</option>
+              <option value="reuniao">Modelo B — Reunião / Projeto</option>
+              <option value="palestra">Modelo C — Palestra Inspiradora</option>
+            </select>
+            <button onclick="applySelectedTemplate()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              ✨ Aplicar modelo neste slide
+            </button>
+            <button onclick="undoLastSlideChange()" id="btn-undo" class="w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition disabled:opacity-40" disabled>
+              ↩️ Desfazer última alteração
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ABA: 3 PALESTRAS PRONTAS (NOVO) -->
+    <section id="view-examples" class="hidden max-w-6xl mx-auto space-y-6">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchTab('studio')" style="background-color:#2563eb;color:#ffffff;padding:10px 18px;border-radius:12px;border:none;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(37,99,235,0.25);">
+          ← Voltar aos meus exercícios (Estúdio)
+        </button>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Galeria Inspiradora • Começo, Meio e Fim</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1 mb-2">3 Palestras Prontas para Você Ver na Prática</h2>
+        <p class="text-sm text-slate-600 mb-6">Explore como uma palestra completa é construída usando os conceitos dos <strong>3 níveis</strong> (Estrutura, Design &amp; Concisão, e Impacto &amp; Palco com <code>[PAUSA 2s]</code>). Você pode carregar qualquer uma delas direto no Estúdio!</p>
+
+        <!-- Seletor das 3 Palestras -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <button onclick="selectTalkExample('empatia')" id="card-talk-empatia" class="text-left p-5 rounded-2xl border-2 border-blue-500 bg-blue-50 transition">
+            <div class="text-2xl mb-2">🤝</div>
+            <h3 class="font-extrabold text-slate-900">Empatia</h3>
+            <p class="text-xs text-slate-600 mt-1">Ouvir para conectar, não apenas para responder.</p>
+          </button>
+          <button onclick="selectTalkExample('amizade')" id="card-talk-amizade" class="text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 transition">
+            <div class="text-2xl mb-2">💛</div>
+            <h3 class="font-extrabold text-slate-900">Amizade</h3>
+            <p class="text-xs text-slate-600 mt-1">A força dos vínculos verdadeiros ao longo da vida.</p>
+          </button>
+          <button onclick="selectTalkExample('perseveranca')" id="card-talk-perseveranca" class="text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition">
+            <div class="text-2xl mb-2">⛰️</div>
+            <h3 class="font-extrabold text-slate-900">Perseverança</h3>
+            <p class="text-xs text-slate-600 mt-1">Um passo pequeno de cada vez até o topo.</p>
+          </button>
+        </div>
+
+        <!-- Barra de Ações da Palestra Selecionada -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white rounded-2xl p-4 mb-6">
+          <div>
+            <p id="active-talk-title" class="font-bold text-sm">Palestra selecionada: Empatia</p>
+            <p class="text-xs text-slate-300">Quer editar esta palestra ou voltar para os seus próprios exercícios?</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchTab('studio')" style="background-color:#2563eb;color:#ffffff;padding:10px 16px;border-radius:12px;border:none;font-size:12px;font-weight:700;cursor:pointer;">
+              ← Voltar ao Estúdio
+            </button>
+            <button id="btn-restore-examples" type="button" onclick="restoreMyExercises()" style="background-color:#d97706;color:#ffffff;padding:10px 16px;border-radius:12px;border:none;font-size:12px;font-weight:700;cursor:pointer;display:none;">
+              ↩️ Restaurar meus exercícios
+            </button>
+            <button type="button" onclick="restoreBaseTraining()" style="background-color:#475569;color:#ffffff;padding:10px 16px;border-radius:12px;border:none;font-size:12px;font-weight:700;cursor:pointer;">
+              🔄 Roteiro-base (Treinamento)
+            </button>
+            <button onclick="loadSelectedTalkIntoStudio()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+              Carregar no Estúdio →
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista visual dos 6 slides com explicação Começo / Meio / Fim -->
+        <div id="talk-preview-container" class="space-y-4"></div>
+
+        <div class="mt-6 pt-5 border-t border-slate-200 flex justify-center">
+          <button type="button" onclick="switchTab('studio')" style="background-color:#2563eb;color:#ffffff;padding:12px 24px;border-radius:12px;border:none;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.25);">
+            ← Voltar aos meus exercícios (Estúdio de Slides)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: MAPA POWERPOINT -->
+    <section id="view-guide" class="hidden max-w-4xl mx-auto">
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Mapa Prático • Microsoft PowerPoint</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1 mb-2">Onde clicar no PowerPoint 2016, 2021, 2024 e 365</h2>
+        <p class="text-sm text-slate-600 mb-6">Os menus principais são praticamente os mesmos nessas versões. Use esta tabela para levar o que você aprendeu aqui direto para o programa da Microsoft:</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="p-3 rounded-tl-xl">O que você fez aqui</th>
+                <th class="p-3">Aba no PowerPoint</th>
+                <th class="p-3 rounded-tr-xl">Atalho / Dica Rápida</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr><td class="p-3 font-medium">Adicionar novo slide</td><td class="p-3">Página Inicial → Novo Slide</td><td class="p-3"><code class="bg-slate-100 px-2 py-0.5 rounded">Ctrl + M</code></td></tr>
+              <tr><td class="p-3 font-medium">Escolher tema e cores</td><td class="p-3">Design → Temas / Variantes</td><td class="p-3">Mantenha 1 tema para tudo</td></tr>
+              <tr><td class="p-3 font-medium">Transição entre slides</td><td class="p-3">Transições → Esmaecer / Empurrar</td><td class="p-3">Evite efeitos exagerados</td></tr>
+              <tr><td class="p-3 font-medium">Animação de tópicos</td><td class="p-3">Animações → Aparecer / Esmaecer</td><td class="p-3">1 clique por tópico</td></tr>
+              <tr><td class="p-3 font-medium">Notas do apresentador</td><td class="p-3">Anotações (rodapé do slide)</td><td class="p-3">Use o Modo Apresentador</td></tr>
+              <tr><td class="p-3 font-medium">Apresentar em tela cheia</td><td class="p-3">Apresentação de Slides</td><td class="p-3"><code class="bg-slate-100 px-2 py-0.5 rounded">F5</code> (início) / <code class="bg-slate-100 px-2 py-0.5 rounded">Shift+F5</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA: ADMIN -->
+    <section id="view-admin" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Relatório & Progresso (Admin)</h2>
+          <p class="text-xs text-slate-500">Visão resumida de acessos e conclusão por nível neste navegador.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="changePin()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">🔑 Alterar PIN</button>
+          <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">⬇ Exportar CSV</button>
+          <button onclick="clearData()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">Limpar Dados</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Total de Acessos</p><p id="stat-accesses" class="text-2xl font-extrabold text-slate-900 mt-1">0</p></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Concluíram Nível 1</p><p id="stat-l1" class="text-2xl font-extrabold text-blue-600 mt-1">0</p></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Concluíram Nível 2</p><p id="stat-l2" class="text-2xl font-extrabold text-teal-600 mt-1">0</p></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Concluíram Nível 3 (100%)</p><p id="stat-l3" class="text-2xl font-extrabold text-amber-600 mt-1">0</p></div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+        <table class="w-full text-sm text-left min-w-[600px]">
+          <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+            <tr>
+              <th class="p-3">E-mail</th>
+              <th class="p-3">Nome</th>
+              <th class="p-3">Acessos</th>
+              <th class="p-3">Nível 1</th>
+              <th class="p-3">Nível 2</th>
+              <th class="p-3">Nível 3 (Final)</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Modo Apresentação -->
+  <div id="presentation-modal" class="fixed inset-0 bg-slate-950 text-white hidden flex-col justify-between p-8 z-50">
+    <div class="flex items-center justify-between text-xs text-slate-400">
+      <span id="pres-progress">Slide 1 de 6</span>
+      <span id="pres-timer">00:00</span>
+      <button onclick="closePresentation()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold">Sair (ESC)</button>
+    </div>
+    <div class="max-w-4xl mx-auto w-full text-center space-y-6">
+      <h2 id="pres-title" class="text-4xl sm:text-5xl font-extrabold"></h2>
+      <p id="pres-subtitle" class="text-xl text-slate-300"></p>
+      <ul id="pres-bullets" class="text-left max-w-2xl mx-auto space-y-3 text-xl text-blue-200 font-medium"></ul>
+    </div>
+    <div class="flex items-center justify-center gap-4">
+      <button onclick="prevPresSlide()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold text-sm">← Anterior</button>
+      <button onclick="nextPresSlide()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-sm">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold hidden z-50"></div>
+
+  <script>
+    const SLIDE_PARTS = ["COMEÇO", "COMEÇO", "MEIO", "MEIO", "MEIO", "FIM"];
+
+    const FULL_TALKS = {
+      empatia: {
+        name: "Empatia",
+        theme: "blue",
+        slides: [
+          {
+            title: "Empatia: A Arte de Ouvir",
+            subtitle: "Como criar conexões reais sem precisar ter todas as respostas",
+            bullets: ["1. Por que ouvimos pouco", "2. Os 3 passos da escuta empática", "3. Uma prática simples para hoje"],
+            notes: "Boa noite! Hoje vamos conversar sobre um superpoder simples e acessível a todos: ouvir de verdade. [PAUSA 2s]",
+            whyLevel: "COMEÇO (Nível 1 e 3): Abre com uma promessa clara em poucos segundos e já marca uma pausa inicial nas notas para prender a atenção."
+          },
+          {
+            title: "Você já sentiu isso?",
+            subtitle: "Quando falamos e parece que ninguém escuta",
+            bullets: ["• Alguém interrompeu seu desabafo?", "• Já deram um conselho antes de você terminar?", "• Ou olharam o celular enquanto você falava?"],
+            notes: "Se você já passou por isso, sabe como dói não ser ouvido. [PAUSA 2s] Agora imagine o contrário.",
+            whyLevel: "COMEÇO (Nível 1 e 2): Gera identificação com 3 perguntas curtas, mantendo o slide limpo e fácil de ler em voz alta."
+          },
+          {
+            title: "O Erro da Resposta Rápida",
+            subtitle: "Ouvir para rebater afasta as pessoas",
+            bullets: ["• Julgar antes de entender o contexto", "• Minimizar a dor com 'isso não é nada'", "• Comparar problemas em vez de acolher"],
+            notes: "Quando queremos resolver rápido demais, a pessoa sente que o sentimento dela não importa.",
+            whyLevel: "MEIO (Nível 1): Define claramente o problema central antes de mostrar a solução, evitando texto excessivo."
+          },
+          {
+            title: "Os 3 Pilares da Empatia",
+            subtitle: "Um caminho simples para qualquer conversa",
+            bullets: ["• 1. Presença total (largue distrações)", "• 2. Escuta sem julgamento", "• 3. Valide o sentimento antes de aconselhar"],
+            notes: "Guarde estes três passos: presença, escuta aberta e validação. Eles mudam qualquer relação.",
+            whyLevel: "MEIO (Nível 1 e 2): Resume a ideia central em exatamente 3 tópicos (regra de ouro de concisão e memorização)."
+          },
+          {
+            title: "Antes e Depois de uma Conversa",
+            subtitle: "A diferença de uma única frase",
+            bullets: ["• Antes: 'Para de bobagem, vai passar logo'", "• Depois: 'Imagino o quanto isso está sendo difícil'", "• Resultado: A pessoa se sente acolhida e segura"],
+            notes: "Repare como a segunda frase não resolve o problema, mas faz a pessoa respirar aliviada. [PAUSA 2s]",
+            whyLevel: "MEIO (Nível 1 e 3): Mostra um exemplo concreto de 'Antes e Depois' acompanhado de pausa dramática."
+          },
+          {
+            title: "Seu Desafio de Hoje",
+            subtitle: "Pratique em apenas 1 conversa",
+            bullets: ["• Ouça alguém até o final sem interromper", "• Pergunte: 'Como você se sentiu com isso?'", "• Agradeça a confiança da pessoa"],
+            notes: "Muito obrigado! Hoje, escolha uma pessoa e dê a ela o presente da sua escuta verdadeira.",
+            whyLevel: "FIM (Nível 3): Encerra com um CTA (chamada para ação) concreto e memorável em vez de apenas 'Obrigado'."
+          }
+        ]
+      },
+      amizade: {
+        name: "Amizade",
+        theme: "teal",
+        slides: [
+          {
+            title: "Amizade: O Tesouro Invisível",
+            subtitle: "Como cultivar laços que resistem à correria",
+            bullets: ["1. O tempo passa rápido demais", "2. Os 3 gestos que mantêm a amizade viva", "3. Um convite simples para hoje"],
+            notes: "Olá! Quando foi a última vez que você agradeceu por um amigo que caminhou ao seu lado? [PAUSA 2s]",
+            whyLevel: "COMEÇO (Nível 1 e 3): Capa emocional com subtítulo claro e pergunta de abertura para envolver a plateia."
+          },
+          {
+            title: "Quem vem à sua mente?",
+            subtitle: "Aquela pessoa que faz o dia ficar mais leve",
+            bullets: ["• Quem ri das mesmas histórias antigas?", "• Quem aparece mesmo sem você chamar?", "• Quem conhece seu silêncio?"],
+            notes: "Pense nesse nome por dois segundos. [PAUSA 2s] Sorrir ao lembrar já diz tudo.",
+            whyLevel: "COMEÇO (Nível 1 e 3): Traz emoção real com pausas estratégicas e pouquíssimas palavras na tela."
+          },
+          {
+            title: "A Distância Silenciosa",
+            subtitle: "Como a rotina afasta quem a gente ama",
+            bullets: ["• 'Semana que vem a gente se fala'", "• Mensagens rápidas substituem conversas reais", "• O cuidado vai ficando para depois"],
+            notes: "Ninguém decide perder um amigo. A gente apenas deixa a rotina escolher por nós.",
+            whyLevel: "MEIO (Nível 1 e 2): Expõe a dor central de forma poética e enxuta, sem parágrafos."
+          },
+          {
+            title: "3 Gestos que Nutrem a Amizade",
+            subtitle: "Simples, sinceros e constantes",
+            bullets: ["• 1. Lembrar sem precisar de data comemorativa", "• 2. Celebrar as pequenas vitórias do outro", "• 3. Estar presente nos dias difíceis"],
+            notes: "Amizade não exige grandes festas; exige presença verdadeira nos momentos comuns.",
+            whyLevel: "MEIO (Nível 1 e 2): Estrutura a mensagem principal em 3 pilares diretos e equilibrados."
+          },
+          {
+            title: "Pequena Ação, Grande Vínculo",
+            subtitle: "O impacto de uma mensagem inesperada",
+            bullets: ["• Antes: 6 meses sem mandar notícia", "• Depois: Um áudio de 30s dizendo 'lembrei de você'", "• Resultado: Conversa retomada e sorriso na hora"],
+            notes: "Trinta segundos bastam para lembrar alguém de que ela importa. [PAUSA 2s]",
+            whyLevel: "MEIO (Nível 1 e 3): Comparativo prático que torna a ideia fácil de aplicar na hora."
+          },
+          {
+            title: "Envie Esse Sinal Hoje",
+            subtitle: "Não espere o fim de semana",
+            bullets: ["• Pense em 1 amigo que você admira", "• Mande uma mensagem curta ainda hoje", "• Marque um café ou ligação simples"],
+            notes: "Quando esta palestra acabar, mande essa mensagem. Muito obrigado a todos!",
+            whyLevel: "FIM (Nível 3): Finalização com energia e uma ação imediata muito clara."
+          }
+        ]
+      },
+      perseveranca: {
+        name: "Perseverança",
+        theme: "dark",
+        slides: [
+          {
+            title: "Perseverança: Passo a Passo",
+            subtitle: "Como continuar firme mesmo nos dias difíceis",
+            bullets: ["1. Por que desistimos no meio do caminho", "2. A força dos pequenos passos", "3. Sua próxima ação hoje"],
+            notes: "Boa noite! Todo grande projeto começa com um passo pequeno — e continua com insistência. [PAUSA 2s]",
+            whyLevel: "COMEÇO (Nível 1 e 2): Usa o tema escuro 'Palco' para transmitir força e foco logo na abertura."
+          },
+          {
+            title: "O Momento do Cansaço",
+            subtitle: "Todo mundo já pensou em parar",
+            bullets: ["• Quando o resultado demora a aparecer?", "• Quando algo sai diferente do planejado?", "• Quando ninguém parece notar seu esforço?"],
+            notes: "Sentir vontade de parar é humano. Continuar é uma escolha consciente. [PAUSA 2s]",
+            whyLevel: "COMEÇO (Nível 1 e 3): Conecta com a vulnerabilidade do público usando frases breves."
+          },
+          {
+            title: "O Mito da Linha Reta",
+            subtitle: "O progresso real tem altos e baixos",
+            bullets: ["• Esperar evolução perfeita gera frustração", "• Comparar seu início com o topo do outro paralisa", "• Errar faz parte do caminho, não é o fim"],
+            notes: "A subida nunca é reta. As curvas existem para nos ensinar a equilibrar o passo.",
+            whyLevel: "MEIO (Nível 1): Define o obstáculo mental que impede a perseverança."
+          },
+          {
+            title: "Os 3 Pilares para Não Parar",
+            subtitle: "Constância vence a velocidade",
+            bullets: ["• 1. Lembre do seu 'porquê' principal", "• 2. Divida o desafio em metas diárias pequenas", "• 3. Comemore cada avanço, mesmo o menor"],
+            notes: "Um tijolo por dia constrói uma casa inteira; querer erguer tudo hoje só cansa.",
+            whyLevel: "MEIO (Nível 1 e 2): Traz uma regra memorável em 3 passos com linguagem visual."
+          },
+          {
+            title: "Força na Prática",
+            subtitle: "Mudando a forma de encarar o objetivo",
+            bullets: ["• Antes: 'Preciso resolver tudo esta semana'", "• Depois: 'Vou dar 1 passo firme hoje por 15 minutos'", "• Resultado: Menos ansiedade e mais avanço real"],
+            notes: "Quando você diminui o tamanho do passo, você aumenta a chance de continuar amanhã. [PAUSA 2s]",
+            whyLevel: "MEIO (Nível 1 e 3): Exemplo de 'Antes e Depois' acompanhado de pausa para reflexão."
+          },
+          {
+            title: "Dê o Próximo Passo Agora",
+            subtitle: "Você já chegou até aqui",
+            bullets: ["• Escolha 1 meta que vale a pena retomar", "• Defina uma ação simples para amanhã cedo", "• Não desista antes de ver o resultado"],
+            notes: "Um passo hoje, outro amanhã. Muito obrigado e excelente jornada a todos!",
+            whyLevel: "FIM (Nível 3): Fecha em alta com chamada clara para ação."
+          }
+        ]
+      }
+    };
+
+    const SLIDE_TEMPLATES = [
+      {
+        category: "Capa & Promessa",
+        goal: "Dizer em 1 frase clara sobre o que é sua apresentação e o que o público vai ganhar.",
+        why: "As pessoas decidem se vão prestar atenção nos primeiros 20 segundos.",
+        avoid: "Colocar um título genérico como 'Apresentação' ou muito texto na capa.",
+        checklist: [
+          "Escreva um título curto com a principal promessa.",
+          "Adicione um subtítulo explicando o benefício.",
+          "Anote nas Notas de Fala como vai dar as boas-vindas."
+        ],
+        models: {
+          treinamento: { title: "Comunicação Clara em 3 Passos", subtitle: "Como falar bem mesmo com pouco tempo", bullets: ["1. Estruture sua ideia central", "2. Deixe os slides limpos e visuais", "3. Ensaie com pausas estratégicas"], notes: "Olá a todos! Hoje vou mostrar em 3 passos simples como transformar qualquer slide em uma conversa clara." },
+          reuniao: { title: "Novo Fluxo de Atendimento", subtitle: "Mais agilidade e menos retrabalho", bullets: ["1. Diagnóstico rápido da fila atual", "2. Proposta de fluxo simplificado", "3. Próximos passos da equipe"], notes: "Obrigado pela presença. Em 10 minutos vamos alinhar o novo fluxo para economizar horas da equipe." },
+          palestra: { title: "O Poder de Começar Hoje", subtitle: "Pequenas escolhas, grandes mudanças", bullets: ["1. O mito do momento perfeito", "2. A regra dos 10 minutos diários", "3. Seu primeiro passo agora"], notes: "Boa noite! Antes de começar, quero perguntar: qual projeto você vem adiando há meses?" }
+        }
+      },
+      {
+        category: "Conexão",
+        goal: "Criar identificação imediata com o público logo no início.",
+        why: "Quando o público pensa 'isso acontece comigo', a atenção dobra.",
+        avoid: "Começar falando apenas sobre si mesmo ou sobre a história da empresa.",
+        checklist: [
+          "Escreva 1 pergunta que o público reconheça na hora.",
+          "Liste 2 ou 3 situações reais do dia a dia.",
+          "Marque uma pausa de 2 segundos após a pergunta nas notas."
+        ],
+        models: {
+          treinamento: { title: "Você já passou por isso?", subtitle: "Três sinais de que o slide está atrapalhando", bullets: ["• Já travou na hora de explicar um slide?", "• Já esqueceu um ponto importante na fala?", "• Já viu pessoas olhando o celular durante a palestra?"], notes: "Levante a mão quem já passou por pelo menos uma dessas situações. [PAUSA 2s]" },
+          reuniao: { title: "Onde o tempo está escapando?", subtitle: "Reflexão rápida sobre nossa rotina", bullets: ["• Quantas horas perdemos com dúvidas repetidas?", "• Onde o processo costuma travar hoje?", "• O que podemos simplificar imediatamente?"], notes: "Todos nós sentimos esses gargalos no dia a dia. Hoje vamos resolver isso juntos." },
+          palestra: { title: "A pergunta que mudou tudo", subtitle: "Olhando com sinceridade para os nossos planos", bullets: ["• Quando você adiou um plano importante?", "• O que impediu o primeiro passo?", "• E se hoje fosse diferente?"], notes: "Feche os olhos por 2 segundos e pense no plano que você mais quer tirar do papel. [PAUSA 2s]" }
+        }
+      },
+      {
+        category: "O Problema",
+        goal: "Deixar claro qual é a dificuldade ou custo de não mudar.",
+        why: "Sem um problema claro, ninguém vê urgência na sua solução.",
+        avoid: "Fazer uma lista gigante de reclamações sem foco.",
+        checklist: [
+          "Defina o problema principal em uma frase curta.",
+          "Aponte até 3 consequências concretas.",
+          "Use palavras simples, sem jargões difíceis."
+        ],
+        models: {
+          treinamento: { title: "O Erro dos Slides Cheios de Texto", subtitle: "Por que a maioria das apresentações cansa", bullets: ["• Slides cheios de texto cansam a vista", "• Ler o slide em voz alta desconecta o público", "• Falta de foco faz as pessoas esquecerem tudo"], notes: "O cérebro não consegue ler um parágrafo e ouvir você falando ao mesmo tempo." },
+          reuniao: { title: "Por que estamos perdendo prazos?", subtitle: "Os 3 principais pontos de atenção", bullets: ["• Informações espalhadas em vários canais", "• Etapas repetidas atrasam a entrega final", "• Falta de padrão gera erros evitáveis"], notes: "Esses três pontos explicam por que estamos fazendo o mesmo trabalho duas vezes." },
+          palestra: { title: "A armadilha do perfeccionismo", subtitle: "Por que esperamos demais para agir", bullets: ["• Esperar o momento 'perfeito' paralisa", "• Medo de errar impede o aprendizado real", "• Sem meta clara, a rotina sempre vence"], notes: "O perfeccionismo parece cuidado, mas muitas vezes é apenas medo disfarçado." }
+        }
+      },
+      {
+        category: "A Ideia Central",
+        goal: "Apresentar sua solução em 3 pontos fáceis de lembrar.",
+        why: "A mente humana memoriza com facilidade listas de até 3 itens.",
+        avoid: "Colocar 7 ou 8 tópicos no mesmo slide.",
+        checklist: [
+          "Dê um nome marcante para sua solução ou método.",
+          "Resuma a ideia em exatamente 3 pilares.",
+          "Anote nas notas como você explicará cada pilar."
+        ],
+        models: {
+          treinamento: { title: "A Regra dos 3 Pilares", subtitle: "Simples de lembrar e aplicar em qualquer palestra", bullets: ["• 1. Uma ideia principal por slide", "• 2. Palavras-chave (nunca parágrafos)", "• 3. Uma história curta para fixar"], notes: "Minha solução cabe em três passos simples que você pode aplicar já na próxima apresentação." },
+          reuniao: { title: "O Novo Padrão em 3 Etapas", subtitle: "Mais clareza do início ao fim", bullets: ["• 1. Centralizar o pedido em 1 único canal", "• 2. Definir responsáveis claros por etapa", "• 3. Revisar os resultados toda semana"], notes: "Se cada um seguir esses três passos, eliminamos 80% do retrabalho." },
+          palestra: { title: "O Método dos 10 Minutos", subtitle: "Como vencer a inércia com leveza", bullets: ["• 1. Escolha apenas 1 prioridade real", "• 2. Quebre em uma ação de 10 minutos", "• 3. Celebre cada pequeno avanço"], notes: "Você não precisa de 3 horas livres; precisa de 10 minutos de foco." }
+        }
+      },
+      {
+        category: "Exemplo Prático",
+        goal: "Provar que a ideia funciona usando um 'Antes e Depois'.",
+        why: "Exemplos concretos tornam ideias abstratas fáceis de acreditar.",
+        avoid: "Inventar exemplos complicados ou cheios de números soltos.",
+        checklist: [
+          "Descreva rapidamente como era 'Antes'.",
+          "Mostre como ficou 'Depois' de aplicar sua ideia.",
+          "Destaque o resultado positivo alcançado."
+        ],
+        models: {
+          treinamento: { title: "Antes e Depois de um Slide", subtitle: "A diferença que a clareza faz", bullets: ["• Antes: 12 linhas de texto pequeno", "• Depois: 3 tópicos curtos + imagem limpa", "• Resultado: Muito mais atenção na sua fala"], notes: "Olhe a diferença visual: menos texto significa mais olhos olhando para você." },
+          reuniao: { title: "Simulação de Atendimento", subtitle: "Comparativo direto de tempo", bullets: ["• Antes: 3 dias para aprovar um pedido", "• Depois: Checklist rápido de 1 minuto", "• Resultado: Resposta no mesmo dia"], notes: "Esse exemplo mostra o ganho real que teremos já na primeira semana." },
+          palestra: { title: "Do Adiado ao Hábito Real", subtitle: "Pequena mudança de rotina", bullets: ["• Antes: 'Vou começar quando sobrar tempo'", "• Depois: 'Faço 10 minutos todo dia às 8h'", "• Resultado: Hábito consolidado em 30 dias"], notes: "Quando você define hora e duração pequena, o cérebro para de resistir." }
+        }
+      },
+      {
+        category: "Conclusão (CTA)",
+        goal: "Fechar com energia e dizer exatamente qual é o próximo passo.",
+        why: "Uma boa apresentação sempre termina com um convite prático à ação.",
+        avoid: "Terminar apenas com 'Obrigado' e deixar o slide em branco.",
+        checklist: [
+          "Escreva 1 ação imediata para o público fazer hoje.",
+          "Reforce a mensagem principal em uma frase curta.",
+          "Ensaie o encerramento no Modo Apresentação."
+        ],
+        models: {
+          treinamento: { title: "Seu Próximo Passo Hoje", subtitle: "Coloque em prática em menos de 10 minutos", bullets: ["• Escolha 1 slide antigo seu ainda hoje", "• Corte metade das palavras dele", "• Ensaie em voz alta por 2 minutos"], notes: "Não deixe para depois: escolha um slide hoje e faça esse teste. Muito obrigado!" },
+          reuniao: { title: "Combinados da Semana", subtitle: "Como vamos começar juntos", bullets: ["• Teste o novo fluxo durante esta semana", "• Anote o que funcionou e onde travou", "• Traga seu feedback na próxima reunião"], notes: "Obrigado a todos! Conto com vocês para testarmos e ajustarmos juntos." },
+          palestra: { title: "O Seu Primeiro Passo é Agora", subtitle: "A mudança começa na ação simples", bullets: ["• Escreva sua prioridade única agora", "• Marque na agenda o horário de amanhã", "• Dê o primeiro passo ainda hoje"], notes: "O melhor momento para começar é agora. Obrigado pela atenção e sucesso na jornada!" }
+        }
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      pin: "1234",
+      totalAccesses: 0,
+      currentEmail: "",
+      currentUser: "Visitante",
+      records: {},
+      slides: SLIDE_TEMPLATES.map(t => ({ ...t.models.treinamento, bullets: [...t.models.treinamento.bullets] })),
+      checklists: SLIDE_TEMPLATES.map(() => [false, false, false]),
+      theme: "light",
+      currentSlide: 0,
+      currentLevel: 1,
+      unlockedLevel: 1,
+      narrationOn: true,
+      speed: 1
+    };
+
+    let state = JSON.parse(localStorage.getItem("apresentafacil_v3")) || structuredClone(DEFAULT_STATE);
+    let undoStacks = SLIDE_TEMPLATES.map(() => []);
+    let presInterval = null;
+    let presSeconds = 0;
+    let selectedTalkKey = "empatia";
+
+    function saveState() {
+      localStorage.setItem("apresentafacil_v3", JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function enterApp() {
+      const emailInput = document.getElementById("entry-email").value.trim().toLowerCase();
+      const nameInput = document.getElementById("entry-name").value.trim();
+      const errEl = document.getElementById("entry-error");
+
+      if (!emailInput || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)) {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      state.currentEmail = emailInput;
+      state.currentUser = nameInput || emailInput.split("@")[0];
+      state.totalAccesses = (state.totalAccesses || 0) + 1;
+
+      if (!state.records[emailInput]) {
+        state.records[emailInput] = { name: state.currentUser, accesses: 0, l1: null, l2: null, l3: null };
+      } else if (nameInput) {
+        state.records[emailInput].name = nameInput;
+      }
+      state.records[emailInput].accesses += 1;
+
+      saveState();
+      document.getElementById("entry-screen").classList.add("hidden");
+      document.getElementById("header-user").textContent = `${state.currentUser} (${state.currentEmail})`;
+      renderAll();
+      selectTalkExample("empatia");
+    }
+
+    function speakText(text) {
+      if (!state.narrationOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "pt-BR";
+      u.rate = state.speed || 1;
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakCurrentStep() {
+      const tpl = SLIDE_TEMPLATES[state.currentSlide];
+      const msg = `Slide ${state.currentSlide + 1}: ${tpl.category}. Objetivo: ${tpl.goal} Passos: ${tpl.checklist.join(". ")}`;
+      speakText(msg);
+    }
+
+    function toggleNarration() {
+      state.narrationOn = !state.narrationOn;
+      if (!state.narrationOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      const btn = document.getElementById("btn-narration");
+      btn.textContent = state.narrationOn ? "🔊 Narração: Ligada" : "🔇 Narração: Desligada";
+      btn.className = state.narrationOn
+        ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"
+        : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200";
+      saveState();
+    }
+
+    function updateSpeed() {
+      state.speed = parseFloat(document.getElementById("narration-speed").value);
+      saveState();
+    }
+
+    function renderSlidesList() {
+      const container = document.getElementById("slides-list");
+      container.innerHTML = state.slides.map((s, idx) => {
+        const active = idx === state.currentSlide;
+        const done = state.checklists[idx].filter(Boolean).length;
+        return `<button onclick="selectSlide(${idx})" class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-white border-blue-500 shadow-sm ring-2 ring-blue-100' : 'bg-white/70 border-slate-200 hover:bg-white'}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">${idx + 1}. ${SLIDE_TEMPLATES[idx].category}</span>
+            <span class="text-[10px] font-bold ${done === 3 ? 'text-emerald-600' : 'text-slate-400'}">${done}/3</span>
+          </div>
+          <p class="text-[10px] font-bold text-indigo-600 mt-0.5">${SLIDE_PARTS[idx]}</p>
+          <p class="text-xs text-slate-500 truncate">${s.title || "(Sem título)"}</p>
+        </button>`;
+      }).join("");
+    }
+
+    function selectSlide(idx) {
+      state.currentSlide = idx;
+      saveState();
+      renderAll();
+    }
+
+    function applyThemeStyle() {
+      const canvas = document.getElementById("slide-canvas");
+      const themes = {
+        light: "bg-white text-slate-900 border-slate-200",
+        blue: "bg-gradient-to-br from-blue-900 to-indigo-800 text-white border-blue-700 theme-dark",
+        teal: "bg-gradient-to-br from-teal-800 to-emerald-700 text-white border-teal-600 theme-dark",
+        dark: "bg-slate-900 text-white border-slate-700 theme-dark"
+      };
+      canvas.className = `rounded-3xl p-8 slide-shadow border min-h-[320px] flex flex-col justify-between transition-all ${themes[state.theme] || themes.light}`;
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      saveState();
+      applyThemeStyle();
+    }
+
+    function renderCurrentSlide() {
+      const s = state.slides[state.currentSlide];
+      const tpl = SLIDE_TEMPLATES[state.currentSlide];
+      document.getElementById("slide-step-label").textContent = `Slide ${state.currentSlide + 1} de 6`;
+      document.getElementById("slide-part-badge").textContent = SLIDE_PARTS[state.currentSlide];
+      document.getElementById("slide-category").textContent = tpl.category;
+      document.getElementById("slide-footer-num").textContent = `${state.currentSlide + 1} / 6`;
+      document.getElementById("slide-title").textContent = s.title;
+      document.getElementById("slide-subtitle").textContent = s.subtitle;
+      document.getElementById("slide-notes").value = s.notes;
+
+      const ul = document.getElementById("slide-bullets");
+      ul.innerHTML = s.bullets.map((b, i) => `
+        <li contenteditable="true" data-placeholder="Digite o tópico ${i + 1}..." oninput="handleBulletEdit(${i}, this.textContent)" class="outline-none">${b}</li>
+      `).join("");
+
+      document.getElementById("tutor-goal").textContent = tpl.goal;
+      document.getElementById("tutor-why").textContent = tpl.why;
+      document.getElementById("tutor-avoid").textContent = tpl.avoid;
+
+      const checks = state.checklists[state.currentSlide];
+      document.getElementById("checklist-badge").textContent = `${checks.filter(Boolean).length}/3 feitos`;
+      document.getElementById("slide-checklist").innerHTML = tpl.checklist.map((item, i) => `
+        <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer bg-slate-50 p-2 rounded-xl border border-slate-100 hover:bg-slate-100">
+          <input type="checkbox" ${checks[i] ? "checked" : ""} onchange="toggleChecklist(${i})" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500" />
+          <span class="${checks[i] ? 'line-through text-slate-400' : ''}">${item}</span>
+        </label>
+      `).join("");
+
+      document.getElementById("btn-undo").disabled = undoStacks[state.currentSlide].length === 0;
+      updateWordCount();
+      applyThemeStyle();
+    }
+
+    function pushUndo() {
+      const current = state.slides[state.currentSlide];
+      undoStacks[state.currentSlide].push({ title: current.title, subtitle: current.subtitle, bullets: [...current.bullets], notes: current.notes });
+      if (undoStacks[state.currentSlide].length > 10) undoStacks[state.currentSlide].shift();
+    }
+
+    function handleSlideEdit() {
+      const s = state.slides[state.currentSlide];
+      s.title = document.getElementById("slide-title").textContent;
+      s.subtitle = document.getElementById("slide-subtitle").textContent;
+      s.notes = document.getElementById("slide-notes").value;
+      saveState();
+      updateWordCount();
+      renderSlidesList();
+    }
+
+    function handleBulletEdit(idx, val) {
+      state.slides[state.currentSlide].bullets[idx] = val;
+      saveState();
+      updateWordCount();
+    }
+
+    function updateWordCount() {
+      const s = state.slides[state.currentSlide];
+      const text = `${s.title} ${s.subtitle} ${s.bullets.join(" ")}`.trim();
+      const count = text ? text.split(/\s+/).length : 0;
+      const badge = document.getElementById("word-count-badge");
+      badge.textContent = `${count} palavras${count > 35 ? " (reduza!)" : ""}`;
+      badge.className = count > 35
+        ? "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700"
+        : "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700";
+    }
+
+    function toggleChecklist(idx) {
+      state.checklists[state.currentSlide][idx] = !state.checklists[state.currentSlide][idx];
+      saveState();
+      renderCurrentSlide();
+      renderSlidesList();
+    }
+
+    function applySelectedTemplate() {
+      const modelKey = document.getElementById("template-selector").value;
+      const model = SLIDE_TEMPLATES[state.currentSlide].models[modelKey];
+      if (!confirm(`Aplicar o modelo "${modelKey.toUpperCase()}" neste slide?\nVocê poderá desfazer com o botão ↩️ Desfazer última alteração.`)) return;
+      pushUndo();
+      state.slides[state.currentSlide] = { title: model.title, subtitle: model.subtitle, bullets: [...model.bullets], notes: model.notes };
+      saveState();
+      renderAll();
+      showToast("Modelo aplicado com sucesso!");
+    }
+
+    function undoLastSlideChange() {
+      const stack = undoStacks[state.currentSlide];
+      if (!stack.length) return;
+      state.slides[state.currentSlide] = stack.pop();
+      saveState();
+      renderAll();
+      showToast("Alteração desfeita!");
+    }
+
+    function insertPause() {
+      pushUndo();
+      const ta = document.getElementById("slide-notes");
+      ta.value = (ta.value ? ta.value + " " : "") + "[PAUSA 2s]";
+      handleSlideEdit();
+      showToast("[PAUSA 2s] inserida nas notas!");
+    }
+
+    function selectTalkExample(key) {
+      selectedTalkKey = key;
+      ["empatia", "amizade", "perseveranca"].forEach(k => {
+        const card = document.getElementById(`card-talk-${k}`);
+        card.className = k === key
+          ? "text-left p-5 rounded-2xl border-2 border-blue-500 bg-blue-50 transition"
+          : "text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-400 transition";
+      });
+
+      const talk = FULL_TALKS[key];
+      document.getElementById("active-talk-title").textContent = `Palestra selecionada: ${talk.name}`;
+
+      const badgeColors = {
+        "COMEÇO": "bg-blue-100 text-blue-800",
+        "MEIO": "bg-teal-100 text-teal-800",
+        "FIM": "bg-amber-100 text-amber-800"
+      };
+
+      document.getElementById("talk-preview-container").innerHTML = talk.slides.map((sl, i) => `
+        <div class="border border-slate-200 rounded-2xl p-5 bg-slate-50/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${badgeColors[SLIDE_PARTS[i]]}">${SLIDE_PARTS[i]}</span>
+              <span class="text-xs font-bold text-slate-600">Slide ${i + 1}: ${SLIDE_TEMPLATES[i].category}</span>
+            </div>
+          </div>
+          <h4 class="font-extrabold text-slate-900 text-base">${sl.title}</h4>
+          <p class="text-xs text-slate-600 mb-2">${sl.subtitle}</p>
+          <ul class="text-xs text-slate-800 space-y-1 mb-3 list-disc list-inside">${sl.bullets.map(b => `<li>${b.replace(/^[•\d.]+\s*/, "")}</li>`).join("")}</ul>
+          <p class="text-xs bg-white border border-slate-200 rounded-xl p-2.5 text-slate-700 mb-2"><strong>🎤 Notas de Fala:</strong> ${sl.notes}</p>
+          <p class="text-xs text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-xl p-2.5"><strong>💡 Por que funciona:</strong> ${sl.whyLevel}</p>
+        </div>
+      `).join("");
+    }
+
+    function loadSelectedTalkIntoStudio() {
+      const talk = FULL_TALKS[selectedTalkKey];
+      if (!confirm(`Carregar a palestra completa "${talk.name}" nos 6 slides do Estúdio?\nSeus exercícios atuais serão guardados para você restaurar quando quiser.`)) return;
+      if (!state.myExercisesBackup) {
+        state.myExercisesBackup = {
+          slides: state.slides.map(s => ({ title: s.title, subtitle: s.subtitle, bullets: [...s.bullets], notes: s.notes })),
+          checklists: state.checklists.map(c => [...c]),
+          theme: state.theme,
+          currentSlide: state.currentSlide
+        };
+      }
+      state.slides = talk.slides.map(s => ({ title: s.title, subtitle: s.subtitle, bullets: [...s.bullets], notes: s.notes }));
+      state.theme = talk.theme;
+      state.currentSlide = 0;
+      saveState();
+      switchTab("studio");
+      renderAll();
+      showToast(`Palestra "${talk.name}" carregada no Estúdio!`);
+    }
+
+    function restoreMyExercises() {
+      if (!state.myExercisesBackup) {
+        showToast("Nenhum backup de exercícios encontrado.");
+        return;
+      }
+      if (!confirm("Deseja voltar para os seus exercícios anteriores?")) return;
+      const bkp = state.myExercisesBackup;
+      state.slides = bkp.slides.map(s => ({ title: s.title, subtitle: s.subtitle, bullets: [...s.bullets], notes: s.notes }));
+      state.theme = bkp.theme || "light";
+      if (Array.isArray(bkp.checklists)) {
+        state.checklists = bkp.checklists.map(c => [...c]);
+      }
+      state.currentSlide = typeof bkp.currentSlide === "number" ? bkp.currentSlide : 0;
+      state.myExercisesBackup = null;
+      saveState();
+      switchTab("studio");
+      renderAll();
+      showToast("Seus exercícios foram restaurados!");
+    }
+
+    function restoreBaseTraining() {
+      if (!confirm("Deseja carregar o roteiro-base original de treinamento (Comunicação Clara em 3 Passos)?\nSeus dados de acesso e níveis concluídos serão mantidos.")) return;
+      state.slides = SLIDE_TEMPLATES.map(t => ({ ...t.models.treinamento, bullets: [...t.models.treinamento.bullets] }));
+      state.checklists = SLIDE_TEMPLATES.map(() => [false, false, false]);
+      state.theme = "light";
+      state.currentSlide = 0;
+      state.myExercisesBackup = null;
+      undoStacks = SLIDE_TEMPLATES.map(() => []);
+      saveState();
+      switchTab("studio");
+      renderAll();
+      showToast("Roteiro-base de treinamento restaurado!");
+    }
+
+    function switchLevel(lvl) {
+      if (lvl > state.unlockedLevel) {
+        showToast(`Conclua o Nível ${lvl - 1} primeiro para desbloquear!`);
+        return;
+      }
+      state.currentLevel = lvl;
+      saveState();
+      renderLevelButtons();
+    }
+
+    function renderLevelButtons() {
+      for (let i = 1; i <= 3; i++) {
+        const btn = document.getElementById(`btn-lvl-${i}`);
+        const locked = i > state.unlockedLevel;
+        const active = i === state.currentLevel;
+        btn.textContent = `${locked ? "🔒 " : ""}${i}. ${i === 1 ? "Estrutura" : i === 2 ? "Design" : "Palco"}`;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500";
+      }
+      document.getElementById("lvl-badge").textContent = `Nível ${state.currentLevel}`;
+      const statusTxt = document.getElementById("progress-status-text");
+      const completeBtn = document.getElementById("btn-complete-level");
+      const rec = state.records[state.currentEmail];
+      if (state.currentLevel === 1) {
+        statusTxt.textContent = state.unlockedLevel > 1 ? "Nível 1 concluído ✓" : "Revise os 6 slides para avançar.";
+        completeBtn.textContent = "✓ Concluir Nível 1";
+      } else if (state.currentLevel === 2) {
+        statusTxt.textContent = state.unlockedLevel > 2 ? "Nível 2 concluído ✓" : "Ajuste tema/texto e apresente.";
+        completeBtn.textContent = "✓ Concluir Nível 2";
+      } else {
+        const doneAll = rec?.l3;
+        statusTxt.textContent = doneAll ? "Curso 100% concluído! 🏆" : "Use [PAUSA 2s] e finalize!";
+        completeBtn.textContent = "🏆 Concluir Nível 3";
+      }
+    }
+
+    function completeCurrentLevel() {
+      const now = new Date().toLocaleString("pt-BR");
+      const key = state.currentEmail || "visitante@local";
+      const rec = state.records[key] || (state.records[key] = { name: state.currentUser, accesses: 1, l1: null, l2: null, l3: null });
+      if (state.currentLevel === 1) {
+        rec.l1 = now;
+        if (state.unlockedLevel < 2) state.unlockedLevel = 2;
+        state.currentLevel = 2;
+        showToast("Nível 1 concluído! Nível 2 liberado.");
+        speakText("Parabéns! Nível 1 concluído. O Nível 2 está liberado.");
+      } else if (state.currentLevel === 2) {
+        rec.l2 = now;
+        if (state.unlockedLevel < 3) state.unlockedLevel = 3;
+        state.currentLevel = 3;
+        showToast("Nível 2 concluído! Nível 3 liberado.");
+        speakText("Excelente! Nível 2 concluído. O Nível 3 está liberado.");
+      } else {
+        rec.l3 = now;
+        showToast("🏆 Parabéns! Você concluiu 100% do curso!");
+        speakText("Parabéns! Você concluiu cem por cento do treinamento ApresentaFácil Pro.");
+      }
+      saveState();
+      renderLevelButtons();
+      renderAdmin();
+    }
+
+    function switchTab(tab) {
+      ["studio", "examples", "guide", "admin"].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) {
+          el.classList.toggle("hidden", t !== tab);
+          el.style.display = (t === tab) ? "" : "none";
+        }
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? "py-3 font-bold text-blue-600 border-b-2 border-blue-600 whitespace-nowrap"
+            : "py-3 font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap";
+        }
+      });
+      if (tab === "admin") renderAdmin();
+      if (tab === "examples") selectTalkExample(selectedTalkKey);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openPinModal() {
+      document.getElementById("pin-input").value = "";
+      document.getElementById("pin-error").classList.add("hidden");
+      document.getElementById("pin-modal").classList.remove("hidden");
+      document.getElementById("pin-modal").classList.add("flex");
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-modal").classList.add("hidden");
+      document.getElementById("pin-modal").classList.remove("flex");
+    }
+
+    function verifyPin() {
+      const val = document.getElementById("pin-input").value;
+      if (val === state.pin) {
+        closePinModal();
+        document.getElementById("entry-screen").classList.add("hidden");
+        document.getElementById("tab-admin").classList.remove("hidden");
+        switchTab("admin");
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    function changePin() {
+      const np = prompt("Digite o novo PIN de 4 dígitos:", state.pin);
+      if (np && /^\d{4}$/.test(np)) {
+        state.pin = np;
+        saveState();
+        showToast("PIN alterado com sucesso!");
+      } else if (np !== null) {
+        alert("O PIN precisa ter exatamente 4 números.");
+      }
+    }
+
+    function renderAdmin() {
+      const entries = Object.entries(state.records);
+      document.getElementById("stat-accesses").textContent = state.totalAccesses || 0;
+      document.getElementById("stat-l1").textContent = entries.filter(([, r]) => r.l1).length;
+      document.getElementById("stat-l2").textContent = entries.filter(([, r]) => r.l2).length;
+      document.getElementById("stat-l3").textContent = entries.filter(([, r]) => r.l3).length;
+      document.getElementById("admin-table-body").innerHTML = entries.map(([email, r]) => `
+        <tr>
+          <td class="p-3 font-medium text-slate-800">${email}</td>
+          <td class="p-3 text-slate-600">${r.name || "—"}</td>
+          <td class="p-3">${r.accesses}x</td>
+          <td class="p-3 text-xs">${r.l1 ? "✓ " + r.l1 : "—"}</td>
+          <td class="p-3 text-xs">${r.l2 ? "✓ " + r.l2 : "—"}</td>
+          <td class="p-3 text-xs">${r.l3 ? "🏆 " + r.l3 : "—"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="p-4 text-center text-slate-400">Nenhum registro ainda.</td></tr>`;
+    }
+
+    function exportCSV() {
+      let csv = "Email,Nome,Acessos,Nivel 1,Nivel 2,Nivel 3\n";
+      for (const [email, r] of Object.entries(state.records)) {
+        csv += `"${email}","${r.name || ""}",${r.accesses},"${r.l1 || ""}","${r.l2 || ""}","${r.l3 || ""}"\n`;
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "relatorio_apresentafacil.csv";
+      a.click();
+    }
+
+    function clearData() {
+      if (!confirm("Deseja realmente zerar todos os acessos e registros salvos neste navegador?")) return;
+      localStorage.removeItem("apresentafacil_v3");
+      state = structuredClone(DEFAULT_STATE);
+      renderAdmin();
+      renderAll();
+      showToast("Dados limpos!");
+    }
+
+    function openPresentation() {
+      presSeconds = 0;
+      document.getElementById("presentation-modal").classList.remove("hidden");
+      document.getElementById("presentation-modal").classList.add("flex");
+      renderPresSlide();
+      presInterval = setInterval(() => {
+        presSeconds++;
+        const m = String(Math.floor(presSeconds / 60)).padStart(2, "0");
+        const s = String(presSeconds % 60).padStart(2, "0");
+        document.getElementById("pres-timer").textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function closePresentation() {
+      clearInterval(presInterval);
+      document.getElementById("presentation-modal").classList.add("hidden");
+      document.getElementById("presentation-modal").classList.remove("flex");
+    }
+
+    function renderPresSlide() {
+      const s = state.slides[state.currentSlide];
+      document.getElementById("pres-progress").textContent = `Slide ${state.currentSlide + 1} de 6`;
+      document.getElementById("pres-title").textContent = s.title;
+      document.getElementById("pres-subtitle").textContent = s.subtitle;
+      document.getElementById("pres-bullets").innerHTML = s.bullets.map(b => `<li>${b}</li>`).join("");
+    }
+
+    function nextPresSlide() { if (state.currentSlide < 5) { state.currentSlide++; renderPresSlide(); } }
+    function prevPresSlide() { if (state.currentSlide > 0) { state.currentSlide--; renderPresSlide(); } }
+
+    function renderAll() {
+      document.getElementById("entry-access-count").textContent = state.totalAccesses || 0;
+      const hasBkp = Boolean(state.myExercisesBackup);
+      const rb = document.getElementById("restore-banner");
+      if (rb) {
+        rb.classList.toggle("hidden", !hasBkp);
+        rb.style.display = hasBkp ? "flex" : "none";
+      }
+      const rEx = document.getElementById("btn-restore-examples");
+      if (rEx) rEx.style.display = hasBkp ? "inline-block" : "none";
+      renderSlidesList();
+      renderCurrentSlide();
+      renderLevelButtons();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closePresentation();
+    });
+
+    document.getElementById("entry-access-count").textContent = state.totalAccesses || 0;
+  </script>
+</body>
+</html>
